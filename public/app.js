@@ -13,6 +13,9 @@ async function loadNotes() {
     try {
         const response = await fetch(API_URL);
         const result = await response.json();
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || 'Gagal memuat catatan');
+        }
         
         const notesList = document.getElementById('notesList');
         
