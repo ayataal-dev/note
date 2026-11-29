@@ -17,24 +17,21 @@ async function loadNotes() {
         const notesList = document.getElementById('notesList');
         
         if (result.success && result.data.length > 0) {
-            notesList.innerHTML = result.data.map(note => `
-                <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6 class="mb-1">${escapeHtml(note.title)}</h6>
-                        <small class="text-muted">
-                            <i class="bi bi-clock"></i> ${formatDate(note.created_at)}
-                        </small>
-                    </div>
+            notesList.replaceChildren(...result.data.map(note => {
+                const row = document.createElement('div');
+                row.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
+                row.innerHTML = `
+                    <div><h6 class="mb-1"></h6><small class="text-muted"><i class="bi bi-clock"></i> <span></span></small></div>
                     <div class="btn-group">
-                        <button class="btn btn-sm btn-outline-primary" onclick="openEditModal(${note.id}, '${escapeHtml(note.title)}')">
-                            <i class="bi bi-pencil"></i>
-                        </button>
-                        <button class="btn btn-sm btn-outline-danger" onclick="openDeleteModal(${note.id})">
-                            <i class="bi bi-trash"></i>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
+                        <button class="btn btn-sm btn-outline-primary" aria-label="Edit catatan"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-sm btn-outline-danger" aria-label="Hapus catatan"><i class="bi bi-trash"></i></button>
+                    </div>`;
+                row.querySelector('h6').textContent = note.title;
+                row.querySelector('small span').textContent = formatDate(note.created_at);
+                row.querySelector('.btn-outline-primary').addEventListener('click', () => openEditModal(note.id, note.title));
+                row.querySelector('.btn-outline-danger').addEventListener('click', () => openDeleteModal(note.id));
+                return row;
+            }));
         } else {
             notesList.innerHTML = `
                 <div class="text-center py-4 text-muted">
@@ -179,13 +176,6 @@ async function confirmDelete() {
         console.error('Error deleting note:', error);
         deleteModal.hide();
     }
-}
-
-// Helper functions
-function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
 }
 
 function formatDate(dateString) {
