@@ -35,7 +35,7 @@ export const createNewNote = async (req, res) => {
         return errorResponse(res, validation.message, 400);
     }
 
-    const note = await createNote(title);
+    const note = await createNote(title.trim());
 
     successResponse(res, note, "Catatan berhasil ditambahkan", 201);
 };
@@ -44,13 +44,12 @@ export const updateNoteById = async (req, res) => {
     const id = Number(req.params.id);
     const { title } = req.body;
 
-    if (!title || title.trim() === "") {
-        return res.status(400).json({
-            message: "Title wajib diisi"
-        });
+    const validation = validateNote(title);
+    if (!validation.valid) {
+        return errorResponse(res, validation.message, 400);
     }
 
-    const note = await updateNote(id, title);
+    const note = await updateNote(id, title.trim());
 
     if (!note) {
         return errorResponse(res, "Catatan tidak ditemukan", 404);
