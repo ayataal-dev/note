@@ -154,12 +154,15 @@ async function updateNote() {
 // Open delete modal
 function openDeleteModal(id) {
     document.getElementById('deleteNoteId').value = id;
+    document.getElementById('deleteError').textContent = '';
     deleteModal.show();
 }
 
 // Confirm delete
 async function confirmDelete() {
     const id = document.getElementById('deleteNoteId').value;
+    const errorDiv = document.getElementById('deleteError');
+    errorDiv.textContent = '';
     
     try {
         const response = await fetch(`${API_URL}/${id}`, {
@@ -168,13 +171,15 @@ async function confirmDelete() {
         
         const result = await response.json();
         
-        if (result.success || result.message) {
+        if (response.ok && result.success) {
             deleteModal.hide();
             loadNotes();
+        } else {
+            errorDiv.textContent = result.message || 'Gagal menghapus catatan';
         }
     } catch (error) {
         console.error('Error deleting note:', error);
-        deleteModal.hide();
+        errorDiv.textContent = 'Gagal terhubung ke server';
     }
 }
 
